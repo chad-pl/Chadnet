@@ -1,6 +1,5 @@
 #include "chad/runtime/input.h"
 
-#include "chad/core/text.h"
 #include "chad/runtime/io.h"
 #include "chad/runtime/utf8.h"
 

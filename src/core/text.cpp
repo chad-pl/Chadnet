@@ -10,15 +10,6 @@ bool isDigit(char c) {
     return c >= '0' && c <= '9';
 }
 
-std::string toLowercase(std::string str) {
-    for (char& c : str) {
-        if (c >= 'A' && c <= 'Z') {
-            c = static_cast<char>(c - 'A' + 'a');
-        }
-    }
-    return str;
-}
-
 int countLines(const std::string& text) {
     int lines = 1;
     for (const char c : text) {

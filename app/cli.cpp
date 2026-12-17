@@ -1,32 +1,31 @@
 #include "cli.h"
 
+namespace {
+
+const char* const USAGE = "usage: chad [-c] <file.chad>\n"
+                          "\n"
+                          "  -c, --count    print the number of interactions at the end\n"
+                          "  -v, --version  print the version\n"
+                          "  -h, --help     print this\n";
+
+const char* const VERSION = "chad " CHAD_VERSION;
+
 bool isOption(const std::string& argument) {
     return argument.size() > 1 && argument[0] == '-';
 }
 
-const char* usageText() {
-    return "usage: chad [-c] <file.chad>\n"
-           "\n"
-           "  -c, --count    print the number of interactions at the end\n"
-           "  -v, --version  print the version\n"
-           "  -h, --help     print this\n";
-}
-
-const char* versionText() {
-    return "chad " CHAD_VERSION;
-}
-
-Arguments printing(const std::string& text) {
+Arguments printing(const std::string& message) {
     Arguments parsed;
-    parsed.out = text;
+    parsed.message = message;
     return parsed;
 }
 
 Arguments failed(const std::string& error) {
     Arguments parsed;
-    parsed.ok = false;
     parsed.error = error;
     return parsed;
+}
+
 }
 
 Arguments parseArguments(int argc, char** argv) {
@@ -36,9 +35,9 @@ Arguments parseArguments(int argc, char** argv) {
         const std::string arg = argv[i];
 
         if (arg == "-v" || arg == "--version") {
-            return printing(versionText());
+            return printing(VERSION);
         } else if (arg == "-h" || arg == "--help") {
-            return printing(usageText());
+            return printing(USAGE);
         } else if (arg == "-c" || arg == "--count") {
             parsed.wantsCount = true;
         } else if (isOption(arg)) {

@@ -17,6 +17,7 @@
 #include "cli.h"
 
 namespace {
+
 // take a wild guess who is responsible for this... Windows.
 void useBinaryStreams() {
 #ifdef _WIN32
@@ -30,14 +31,13 @@ void useBinaryStreams() {
 int main(int argc, char** argv) {
     const Arguments parsed = parseArguments(argc, argv);
 
-    if (parsed.ok) {
-        if (parsed.path.empty()) {
-            std::cout << parsed.out << std::endl;
-            return 0;
-        }
-    } else {
+    if (!parsed.error.empty()) {
         std::cerr << parsed.error << std::endl;
         return 1;
+    }
+    if (!parsed.message.empty()) {
+        std::cout << parsed.message << std::endl;
+        return 0;
     }
 
     const std::optional<std::string> source = chad::readFile(parsed.path);
