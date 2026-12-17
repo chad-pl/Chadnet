@@ -19,6 +19,19 @@ namespace chad {
 
 namespace {
 
+std::string plural(std::size_t count, const char* word) {
+    if (count == 0) {
+        return std::string("no ") + word + "s";
+    } else if (count == 1) {
+        return std::string("1 ") + word;
+    }
+    return std::to_string(count) + " " + word + "s";
+}
+
+std::string shape(std::size_t values, std::size_t arms) {
+    return plural(values, "value") + " and " + plural(arms, "arm");
+}
+
 struct Scope {
     std::map<std::string, std::size_t> values;
     std::map<std::string, std::size_t> outside;

@@ -17,6 +17,7 @@ add_library(chad_core
     lang/lexer.cpp
     lang/parser.cpp
     lang/syntax.cpp
+    lang/token.cpp
     lang/compile.cpp
     net/engine.cpp
     net/expr.cpp

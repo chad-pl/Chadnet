@@ -87,4 +87,6 @@ struct Token {
 
 using TokenList = std::vector<Token>;
 
+std::string describe(const Token& token);
+
 }
