@@ -20,7 +20,7 @@ add_library(chad_core
     lang/token.cpp
     lang/compile.cpp
     net/engine.cpp
-    net/expr.cpp
+    net/evaluate.cpp
     net/net.cpp
     runtime/io.cpp
     runtime/utf8.cpp

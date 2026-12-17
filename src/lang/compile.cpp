@@ -84,13 +84,13 @@ public:
         return std::move(program);
     }
 
-    int at(int line) const {
+    int sourceLine(int line) const {
         return inPrelude ? -(preludeOffset + line) : line;
     }
 
     // every use of a breed must have the same number of values and arms as the first one
     Breed breedFor(const std::string& name, std::size_t valueCount, std::size_t armCount, int line) {
-        line = at(line);
+        line = sourceLine(line);
         if (name == BUILTIN_BREEDS[breed::World].name) throw errorAt(line, "`World` belongs to the runtime", "your program gets it through the `world` wire in `main`");
 
         const auto found = breedIds.find(name);
@@ -112,7 +112,7 @@ public:
 
     Code compileExpr(const ast::Expr& expr, const Scope& scope) const {
         Code code;
-        code.line = at(expr.line);
+        code.line = sourceLine(expr.line);
 
         switch (expr.kind) {
             case ast::ExprKind::Number:
@@ -167,9 +167,9 @@ private:
 
         for (const std::string& name : pattern.arms) {
             if (name == IGNORED_NAME) {
-                throw errorAt(at(pattern.line), "an arm can't be `_`", "every wire needs two ends; to drop something, wire it to `Ghost`");
+                throw errorAt(sourceLine(pattern.line), "an arm can't be `_`", "every wire needs two ends; to drop something, wire it to `Ghost`");
             }
-            if (name == WORLD_WIRE) throw errorAt(at(pattern.line), "`world` only exists in `main`", "pass the World along through arms, like `Print(w, next)`");
+            if (name == WORLD_WIRE) throw errorAt(sourceLine(pattern.line), "`world` only exists in `main`", "pass the World along through arms, like `Print(w, next)`");
             scope.outside.emplace(name, scope.outsideCount++);
         }
     }
@@ -181,18 +181,18 @@ private:
     void checkPair(const ast::Rule& rule, Breed left, Breed right) const {
         for (const Breed side : {left, right}) {
             if (side == breed::Rep) {
-                throw errorAt(at(rule.line), "`Rep` rules are built in", "`Rep` copies whatever it meets");
+                throw errorAt(sourceLine(rule.line), "`Rep` rules are built in", "`Rep` copies whatever it meets");
             } else if (side == breed::Ghost) {
-                throw errorAt(at(rule.line), "`Ghost` rules are built in", "`Ghost` erases whatever it meets");
+                throw errorAt(sourceLine(rule.line), "`Ghost` rules are built in", "`Ghost` erases whatever it meets");
             } else if (side == breed::Say || side == breed::Hear || side == breed::World) {
-                throw errorAt(at(rule.line), "`" + breedName(side) + "` only meets the World", "it can't have rules");
+                throw errorAt(sourceLine(rule.line), "`" + breedName(side) + "` only meets the World", "it can't have rules");
             }
         }
 
         if (left == breed::Number && right == breed::Number) {
-            throw errorAt(at(rule.line), "a rule needs a breed", "two numbers can't meet");
+            throw errorAt(sourceLine(rule.line), "a rule needs a breed", "two numbers can't meet");
         } else if (left == right && !inPrelude) {
-            throw errorAt(at(rule.line), "`" + breedName(left) + "` can't have a rule with itself", "both sides would be the same breed, so the result could depend on which one is which");
+            throw errorAt(sourceLine(rule.line), "`" + breedName(left) + "` can't have a rule with itself", "both sides would be the same breed, so the result could depend on which one is which");
         }
     }
 
@@ -287,7 +287,7 @@ private:
         NewChad chad;
         chad.breed = breed;
         chad.values = std::move(values);
-        chad.line = compiler.at(line);
+        chad.line = compiler.sourceLine(line);
         result.chads.push_back(std::move(chad));
 
         return result.chads.size() - 1;
@@ -317,19 +317,19 @@ private:
 
     Placed placeName(const ast::Term& term) {
         const std::string& name = term.name;
-        if (name == IGNORED_NAME) throw errorAt(compiler.at(term.line), "`_` only works in rule heads");
+        if (name == IGNORED_NAME) throw errorAt(compiler.sourceLine(term.line), "`_` only works in rule heads");
 
         const auto value = scope.values.find(name);
         if (value != scope.values.end()) {
             Code code;
             code.kind = Code::Kind::Slot;
             code.slot = value->second;
-            code.line = compiler.at(term.line);
+            code.line = compiler.sourceLine(term.line);
             return endPlaced(face(numberChad(std::move(code), term.line)));
         }
 
         if (name == WORLD_WIRE) {
-            if (!scope.inMain) throw errorAt(compiler.at(term.line), "`world` only exists in `main`", "pass the World along through arms, like `Print(w, next)`");
+            if (!scope.inMain) throw errorAt(compiler.sourceLine(term.line), "`world` only exists in `main`", "pass the World along through arms, like `Print(w, next)`");
 
             if (!hasWorld) {
                 hasWorld = true;
@@ -365,7 +365,7 @@ private:
         for (const std::int64_t c : term.text) {
             Code code;
             code.constant = c;
-            code.line = compiler.at(term.line);
+            code.line = compiler.sourceLine(term.line);
 
             const std::size_t cons = newChad(breed::Cons, {}, term.line);
             result.links.push_back({End{false, cons, 1}, face(numberChad(std::move(code), term.line))});
@@ -414,7 +414,7 @@ private:
         } else if (right.isWire) {
             attach(right.wire, left.end, connection.line);
         } else {
-            if (isNumber(left.end) && isNumber(right.end)) throw errorAt(compiler.at(connection.line), "two numbers can't meet", "one side needs a breed");
+            if (isNumber(left.end) && isNumber(right.end)) throw errorAt(compiler.sourceLine(connection.line), "two numbers can't meet", "one side needs a breed");
             result.links.push_back({left.end, right.end});
         }
     }
@@ -429,12 +429,12 @@ private:
             const std::size_t count = wire.uses.size();
             if (count == 2) continue;
 
-            if (hasWorld && i == worldWire) throw errorAt(compiler.at(wire.uses[2]), "`world` used twice", "`main` holds one end of the World's wire");
+            if (hasWorld && i == worldWire) throw errorAt(compiler.sourceLine(wire.uses[2]), "`world` used twice", "`main` holds one end of the World's wire");
 
-            if (count == 1 && wire.fromHead) throw errorAt(compiler.at(wire.uses[0]), "loose wire `" + wire.name + "`", "it comes from the rule head but is never connected");
-            if (count == 1) throw errorAt(compiler.at(wire.uses[0]), "loose wire `" + wire.name + "`", "it has one end; every wire needs two");
+            if (count == 1 && wire.fromHead) throw errorAt(compiler.sourceLine(wire.uses[0]), "loose wire `" + wire.name + "`", "it comes from the rule head but is never connected");
+            if (count == 1) throw errorAt(compiler.sourceLine(wire.uses[0]), "loose wire `" + wire.name + "`", "it has one end; every wire needs two");
 
-            throw errorAt(compiler.at(wire.uses[2]), "wire `" + wire.name + "` used " + std::to_string(count) + " times", "every wire has exactly two ends");
+            throw errorAt(compiler.sourceLine(wire.uses[2]), "wire `" + wire.name + "` used " + std::to_string(count) + " times", "every wire has exactly two ends");
         }
 
         std::map<std::size_t, std::vector<End>> joined;
@@ -447,7 +447,7 @@ private:
             if (ends.size() == 2) {
                 result.links.push_back({ends[0], ends[1]});
             } else if (ends.empty()) {
-                throw errorAt(compiler.at(wires[root].uses[0]), "wire loop `" + wires[root].name + "`", "it only connects to itself");
+                throw errorAt(compiler.sourceLine(wires[root].uses[0]), "wire loop `" + wires[root].name + "`", "it only connects to itself");
             }
         }
     }
@@ -458,8 +458,8 @@ void Compiler::addRule(const ast::Rule& rule) {
     const Breed right = patternBreed(rule.right);
     checkPair(rule, left, right);
 
-    const auto [found, isNew] = ruleLines.emplace(std::minmax(left, right), at(rule.line));
-    if (!isNew) throw errorAt(at(rule.line), "second rule for `" + breedName(left) + " vs " + breedName(right) + "`", "the first one is on " + lineName(found->second));
+    const auto [found, isNew] = ruleLines.emplace(std::minmax(left, right), sourceLine(rule.line));
+    if (!isNew) throw errorAt(sourceLine(rule.line), "second rule for `" + breedName(left) + " vs " + breedName(right) + "`", "the first one is on " + lineName(found->second));
 
     Scope scope;
     bind(rule.left, scope);
@@ -468,11 +468,11 @@ void Compiler::addRule(const ast::Rule& rule) {
     Rule compiled;
     compiled.left = left;
     compiled.right = right;
-    compiled.line = at(rule.line);
+    compiled.line = sourceLine(rule.line);
 
     for (const ast::Case& branch : rule.cases) {
         RuleCase compiledCase;
-        compiledCase.line = at(branch.line);
+        compiledCase.line = sourceLine(branch.line);
         if (branch.hasCondition) {
             compiledCase.hasCondition = true;
             compiledCase.condition = compileExpr(branch.condition, scope);

@@ -10,7 +10,7 @@
 
 #include "chad/core/error.h"
 #include "chad/lang/program.h"
-#include "chad/net/expr.h"
+#include "chad/net/evaluate.h"
 #include "chad/net/net.h"
 #include "chad/net/observer.h"
 #include "chad/runtime/input.h"
