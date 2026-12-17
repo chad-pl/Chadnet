@@ -1,0 +1,5 @@
+-std=c++17
+-Iinclude
+-Iapp
+-Ibuild/src/generated
+-DCHAD_VERSION="dev"

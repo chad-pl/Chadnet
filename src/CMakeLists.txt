@@ -14,14 +14,17 @@ add_library(chad_core
     core/error.cpp
     core/file.cpp
     core/text.cpp
-    lang/lexer.cpp
-    lang/parser.cpp
+
     lang/syntax.cpp
     lang/token.cpp
+    lang/lexer.cpp
+    lang/parser.cpp
     lang/compile.cpp
-    net/engine.cpp
-    net/evaluate.cpp
+
     net/net.cpp
+    net/evaluate.cpp
+    net/engine.cpp
+
     runtime/io.cpp
     runtime/utf8.cpp
     runtime/input.cpp

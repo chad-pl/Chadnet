@@ -111,6 +111,18 @@ ctest --test-dir build
 
 Test cases: [tests/cases/](tests/cases/)
 
+## Code layout
+
+Program steps:
+
+| Step | Files |
+| --- | --- |
+| text → tokens | `lang/lexer` |
+| tokens → syntax tree | `lang/parser`, `lang/ast.h` |
+| syntax tree → Program | `lang/compile`, `lang/program.h` |
+| run the Program | `net/engine`, `net/net`, `net/evaluate` |
+| read and write bytes | `runtime/` |
+
 ## License
 
 [LICENSE](LICENSE)
